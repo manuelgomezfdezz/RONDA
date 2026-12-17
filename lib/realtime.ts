@@ -13,7 +13,8 @@ export async function ping(...topics: string[]) {
   try {
     await fetch(`${url}/realtime/v1/api/broadcast`, {
       method: "POST",
-      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      // Las claves nuevas (sb_secret_...) no son JWT: van solo en "apikey". Las antiguas (eyJ...) también en Authorization.
+      headers: { apikey: key, ...(key.startsWith("eyJ") ? { Authorization: `Bearer ${key}` } : {}), "Content-Type": "application/json" },
       body: JSON.stringify({
         messages: topics.map((topic) => ({ topic, event: "changed", payload: { at: Date.now() } })),
       }),
